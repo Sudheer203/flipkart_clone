@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{% if q %}Results for "{{ q }}"{% else %}All products{% endif %}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <h2>{% if q %}Results for "{{ q }}"{% else %}Products{% endif %} <small>({{ page.paginator.count }})</small></h2>
+  <form method="get" class="sort">
+    <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="category" value="{{ active_category }}">
+    <select name="sort" onchange="this.form.submit()">
+      <option value="">Newest</option>
+      <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+      <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+    </select>
+  </form>
+</div>
+<div class="grid">{% for p in page %}{% include "catalog/_card.html" %}{% empty %}<p>No products found.</p>{% endfor %}</div>
+<div class="pager">
+  {% if page.has_previous %}<a href="?q={{ q }}&category={{ active_category }}&sort={{ sort }}&page={{ page.previous_page_number }}">&laquo; Prev</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?q={{ q }}&category={{ active_category }}&sort={{ sort }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</div>
+{% endblock %}

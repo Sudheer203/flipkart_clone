@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="detail">
+  <div class="detail-img">{% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}">{% else %}<span class="noimg">No image</span>{% endif %}</div>
+  <div class="detail-info">
+    <p class="crumb"><a href="{% url 'product_list' %}?category={{ product.category.slug }}">{{ product.category.name }}</a></p>
+    <h1>{{ product.name }}</h1>
+    <div class="price big"><strong>&#8377;{{ product.price }}</strong>
+      {% if product.discount_percent %}<s>&#8377;{{ product.mrp }}</s> <span class="off">{{ product.discount_percent }}% off</span>{% endif %}
+    </div>
+    <p>{% if product.in_stock %}<span class="instock">In stock ({{ product.stock }} left)</span>{% else %}<span class="oos">Out of stock</span>{% endif %}</p>
+    <p class="muted">Sold by {{ product.seller.username }}</p>
+    {% if product.in_stock %}
+    <div class="actions">
+      <form action="{% url 'cart_add' product.pk %}" method="post">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-orange">Add to cart</button></form>
+      <form action="{% url 'cart_add' product.pk %}" method="post">{% csrf_token %}<input type="hidden" name="buy_now" value="1"><button class="btn btn-primary">Buy now</button></form>
+    </div>
+    {% endif %}
+    <h3>Description</h3><p>{{ product.description|linebreaksbr }}</p>
+  </div>
+</div>
+{% if related %}<h2>Similar products</h2><div class="grid">{% for p in related %}{% include "catalog/_card.html" %}{% endfor %}</div>{% endif %}
+{% endblock %}

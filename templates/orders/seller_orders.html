@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Seller Orders{% endblock %}
+{% block content %}
+<div class="toolbar"><h2>Orders for my products</h2><a class="btn" href="{% url 'seller_dashboard' %}">&laquo; Seller Hub</a></div>
+<table class="table">
+  <tr><th>Order</th><th>Customer</th><th>Item</th><th>Qty</th><th>Total</th><th>Status</th></tr>
+  {% for i in items %}
+  <tr><td>#{{ i.order.pk }}<br><small>{{ i.order.created_at|date:"d M" }}</small></td><td>{{ i.order.full_name }}<br><small>{{ i.order.phone }}</small></td>
+    <td>{{ i.product_name }}</td><td>{{ i.quantity }}</td><td>&#8377;{{ i.line_total }}</td>
+    <td><form action="{% url 'seller_update_status' i.pk %}" method="post" class="inline">{% csrf_token %}
+      <select name="status" onchange="this.form.submit()">{% for v, label in statuses %}<option value="{{ v }}" {% if i.status == v %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></form></td></tr>
+  {% empty %}<tr><td colspan="6">No orders yet.</td></tr>{% endfor %}
+</table>
+{% endblock %}

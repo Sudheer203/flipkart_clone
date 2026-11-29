@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><h1>Big Savings. Every Day.</h1><p>Shop electronics, fashion, home &amp; more.</p></section>
+<h2>Latest products</h2>
+<div class="grid">{% for p in latest %}{% include "catalog/_card.html" %}{% empty %}<p>No products yet. Sellers can add some from the Seller Hub.</p>{% endfor %}</div>
+{% if deals %}<h2>Top deals (20%+ off)</h2>
+<div class="grid">{% for p in deals %}{% include "catalog/_card.html" %}{% endfor %}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FlipClone - Online Shopping{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="{% url 'home' %}" class="logo">Flip<span>Clone</span></a>
+    <form action="{% url 'product_list' %}" method="get" class="search">
+      <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Search for products, brands and more" autocomplete="off">
+      <button type="submit">Search</button>
+    </form>
+    <nav class="nav">
+      {% if user.is_authenticated %}
+        {% if user.profile.role == 'seller' %}<a href="{% url 'seller_dashboard' %}">Seller Hub</a>{% endif %}
+        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
+        <a href="{% url 'order_list' %}">Orders</a>
+        <a href="{% url 'profile' %}">{{ user.username }}</a>
+        <form action="{% url 'logout' %}" method="post" class="inline">{% csrf_token %}<button class="linklike">Logout</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Login</a>
+        <a href="{% url 'register' %}">Sign up</a>
+      {% endif %}
+      <a href="{% url 'cart_detail' %}" class="cart-link">Cart <span class="badge">{{ cart_count }}</span></a>
+    </nav>
+  </div>
+  <div class="catbar">
+    <div class="container">
+      {% for c in nav_categories %}<a href="{% url 'product_list' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  {% for m in messages %}<div class="flash flash-{{ m.tags }}">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer"><div class="container">FlipClone &copy; 2026 &mdash; a learning project built with Django, PostgreSQL &amp; Elasticsearch.</div></footer>
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block content %}
+<h2>Order #{{ order.pk }}</h2>
+<p class="muted">Placed on {{ order.created_at|date:"d M Y, H:i" }} &middot; {{ order.payment_method }}</p>
+<table class="table">
+  <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th>Status</th></tr>
+  {% for i in order.items.all %}<tr><td>{{ i.product_name }}</td><td>&#8377;{{ i.price }}</td><td>{{ i.quantity }}</td><td>&#8377;{{ i.line_total }}</td><td><em class="status st-{{ i.status }}">{{ i.get_status_display }}</em></td></tr>{% endfor %}
+  <tr class="total"><td colspan="3">Order total</td><td colspan="2">&#8377;{{ order.total }}</td></tr>
+</table>
+<p><strong>Deliver to:</strong> {{ order.full_name }}, {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
+<form action="{% url 'order_cancel' order.pk %}" method="post" onsubmit="return confirm('Cancel this order?');">{% csrf_token %}<button class="btn btn-danger">Cancel order</button></form>
+{% endblock %}
