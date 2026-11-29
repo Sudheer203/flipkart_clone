@@ -1,8 +1,103 @@
 {% extends "base.html" %}
+
+{% block title %}FlipKartClone - Online Shopping{% endblock %}
+
 {% block content %}
-<section class="hero"><h1>Big Savings. Every Day.</h1><p>Shop electronics, fashion, home &amp; more.</p></section>
-<h2>Latest products</h2>
-<div class="grid">{% for p in latest %}{% include "catalog/_card.html" %}{% empty %}<p>No products yet. Sellers can add some from the Seller Hub.</p>{% endfor %}</div>
-{% if deals %}<h2>Top deals (20%+ off)</h2>
-<div class="grid">{% for p in deals %}{% include "catalog/_card.html" %}{% endfor %}</div>{% endif %}
+
+<section class="welcome-strip">
+    <div>
+        <span class="welcome-label">WELCOME TO FLIPCLONE</span>
+        <h1>Shopping made <span>easy.</span></h1>
+        <p>Discover amazing products at prices you'll love.</p>
+        <a href="{% url 'product_list' %}" class="shop-button">
+            Explore Products →
+        </a>
+    </div>
+    <div class="welcome-art">
+        <div class="art-circle">🛍️</div>
+        <div class="art-tag">BIG<br><b>DEALS</b></div>
+    </div>
+</section>
+
+<section class="benefit-row">
+    <div><span>🚚</span><div><b>Easy Shopping</b><small>Shop from anywhere</small></div></div>
+    <div><span>💳</span><div><b>Secure Orders</b><small>Simple checkout</small></div></div>
+    <div><span>⭐</span><div><b>Great Products</b><small>Explore our collection</small></div></div>
+    <div><span>🛍️</span><div><b>Everyday Deals</b><small>Find your favourites</small></div></div>
+</section>
+
+<section class="category-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">EXPLORE THE COLLECTION</span>
+            <h2>Shop by Category</h2>
+        </div>
+        <a href="{% url 'product_list' %}" class="view-all">View all →</a>
+    </div>
+
+    <div class="category-grid">
+        {% for c in nav_categories %}
+        <a class="category-card" href="{% url 'product_list' %}?category={{ c.slug }}">
+            <span class="category-emoji">
+                {% cycle '👕' '💻' '📱' '🏠' '⌚' '🎧' '👟' '📷' %}
+            </span>
+            <b>{{ c.name }}</b>
+            <small>Explore now →</small>
+        </a>
+        {% empty %}
+        <p>No categories available yet. Add categories through Django Admin.</p>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="promo-banner">
+    <div>
+        <span class="promo-label">DEALS YOU'LL LOVE</span>
+        <h2>Upgrade your everyday.</h2>
+        <p>Find something special in our latest collection.</p>
+        <a href="{% url 'product_list' %}" class="promo-button">Start Shopping →</a>
+    </div>
+    <div class="promo-emoji">🎁</div>
+</section>
+
+<section class="products-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">JUST ARRIVED</span>
+            <h2>Latest Products</h2>
+        </div>
+        <a href="{% url 'product_list' %}" class="view-all">View all →</a>
+    </div>
+
+    <div class="grid">
+        {% for p in latest %}
+            {% include "catalog/_card.html" %}
+        {% empty %}
+            <div class="empty-products">
+                <span>🛍️</span>
+                <h3>Products are coming soon!</h3>
+                <p>Our collection is being updated. Please check back later.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% if deals %}
+<section class="products-section">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">SAVE MORE</span>
+            <h2>Top Deals for You</h2>
+        </div>
+        <span class="deal-highlight">20% OFF OR MORE</span>
+    </div>
+
+    <div class="grid">
+        {% for p in deals %}
+            {% include "catalog/_card.html" %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 {% endblock %}

@@ -2,46 +2,119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}FlipClone - Online Shopping{% endblock %}</title>
-  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FlipClone - Online Shopping{% endblock %}</title>
+    <meta name="description" content="Shop electronics, fashion, mobiles and home products at FlipClone.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2">
 </head>
 <body>
-<header class="topbar">
-  <div class="container topbar-inner">
-    <a href="{% url 'home' %}" class="logo">Flip<span>Clone</span></a>
-    <form action="{% url 'product_list' %}" method="get" class="search">
-      <input type="search" name="q" value="{{ q|default:'' }}" placeholder="Search for products, brands and more" autocomplete="off">
-      <button type="submit">Search</button>
-    </form>
-    <nav class="nav">
-      {% if user.is_authenticated %}
-        {% if user.profile.role == 'seller' %}<a href="{% url 'seller_dashboard' %}">Seller Hub</a>{% endif %}
-        {% if user.is_staff %}<a href="{% url 'admin:index' %}">Admin</a>{% endif %}
-        <a href="{% url 'order_list' %}">Orders</a>
-        <a href="{% url 'profile' %}">{{ user.username }}</a>
-        <form action="{% url 'logout' %}" method="post" class="inline">{% csrf_token %}<button class="linklike">Logout</button></form>
-      {% else %}
-        <a href="{% url 'login' %}">Login</a>
-        <a href="{% url 'register' %}">Sign up</a>
-      {% endif %}
-      <a href="{% url 'cart_detail' %}" class="cart-link">Cart <span class="badge">{{ cart_count }}</span></a>
-    </nav>
-  </div>
-  <div class="catbar">
-    <div class="container">
-      {% for c in nav_categories %}<a href="{% url 'product_list' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+
+<header class="site-header">
+    <div class="header-main">
+        <div class="header-inner">
+            <a href="{% url 'home' %}" class="logo">
+                FlipKart<span>Clone</span>
+                <small>Explore <b>Plus</b></small>
+            </a>
+
+            <form action="{% url 'product_list' %}" method="get" class="search">
+                <span class="search-icon">⌕</span>
+                <input type="search" name="q" value="{{ q|default:'' }}"
+                       placeholder="Search for products, brands and more"
+                       autocomplete="off">
+                <button type="submit">Search</button>
+            </form>
+
+            <nav class="header-actions">
+                {% if user.is_authenticated %}
+                    <div class="account-menu">
+                        <a href="{% url 'profile' %}" class="header-action">
+                            <span class="action-icon">♙</span>
+                            {{ user.username }}
+                        </a>
+                    </div>
+
+                    {% if user.profile.role == 'seller' %}
+                        <a href="{% url 'seller_dashboard' %}" class="header-action">Seller Hub</a>
+                    {% endif %}
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin:index' %}" class="header-action">Admin</a>
+                    {% endif %}
+
+                    <a href="{% url 'order_list' %}" class="header-action">Orders</a>
+
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button class="header-action logout-button" type="submit">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="login-button">Login</a>
+                    <a href="{% url 'register' %}" class="header-action">Sign up</a>
+                {% endif %}
+
+                <a href="{% url 'cart_detail' %}" class="header-action cart-action">
+                    <span class="action-icon">🛒</span>
+                    Cart <span class="badge">{{ cart_count|default:0 }}</span>
+                </a>
+            </nav>
+        </div>
     </div>
-  </div>
+
+    <div class="category-strip">
+        <div class="category-inner">
+            <a href="{% url 'home' %}">Home</a>
+            {% for c in nav_categories %}
+                <a href="{% url 'product_list' %}?category={{ c.slug }}">{{ c.name }}</a>
+            {% endfor %}
+            <a href="{% url 'product_list' %}">All Products</a>
+        </div>
+    </div>
 </header>
 
-<main class="container">
-  {% for m in messages %}<div class="flash flash-{{ m.tags }}">{{ m }}</div>{% endfor %}
-  {% block content %}{% endblock %}
+<main class="page-container">
+    {% for m in messages %}
+        <div class="flash flash-{{ m.tags }}">{{ m }}</div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
 </main>
 
-<footer class="footer"><div class="container">FlipClone &copy; 2026 &mdash; a learning project built with Django, PostgreSQL &amp; Elasticsearch.</div></footer>
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div>
+            <a href="{% url 'home' %}" class="footer-logo">FlipClone</a>
+            <p>Your everyday shopping destination.</p>
+        </div>
+        <div>
+            <h4>ABOUT</h4>
+            <a href="{% url 'home' %}">About Us</a>
+            <a href="{% url 'product_list' %}">Shop Products</a>
+        </div>
+        <div>
+            <h4>HELP</h4>
+            <a href="{% url 'order_list' %}">Your Orders</a>
+            <a href="{% url 'cart_detail' %}">Shopping Cart</a>
+        </div>
+        <div>
+            <h4>ACCOUNT</h4>
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile' %}">My Profile</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+                <a href="{% url 'register' %}">Create Account</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="footer-bottom">
+        © 2026 FlipClone. Built with Django as an educational e-commerce project.
+    </div>
+</footer>
+
 <script src="{% static 'js/main.js' %}"></script>
 </body>
 </html>
