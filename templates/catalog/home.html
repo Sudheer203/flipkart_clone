@@ -39,7 +39,7 @@
         {% for c in nav_categories %}
         <a class="category-card" href="{% url 'product_list' %}?category={{ c.slug }}">
             <span class="category-emoji">
-                {% cycle '👕' '💻' '📱' '🏠' '⌚' '🎧' '👟' '📷' %}
+                {% cycle '👕' '🏠' '💻' '📱' %}
             </span>
             <b>{{ c.name }}</b>
             <small>Explore now →</small>

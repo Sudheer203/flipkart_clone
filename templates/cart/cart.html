@@ -1,18 +1,132 @@
 {% extends "base.html" %}
-{% block title %}My Cart{% endblock %}
+
+{% block title %}My Cart - FlipClone{% endblock %}
+
 {% block content %}
-<h2>My Cart</h2>
-{% if items %}
-<table class="table">
-  <tr><th>Product</th><th>Price</th><th>Qty</th><th>Subtotal</th><th></th></tr>
-  {% for i in items %}
-  <tr><td><a href="{{ i.product.get_absolute_url }}">{{ i.product.name }}</a></td><td>&#8377;{{ i.product.price }}</td>
-    <td><form action="{% url 'cart_update' i.pk %}" method="post" class="inline">{% csrf_token %}<input type="number" name="quantity" value="{{ i.quantity }}" min="0" max="{{ i.product.stock }}" class="qty"><button class="btn btn-sm">Update</button></form></td>
-    <td>&#8377;{{ i.subtotal }}</td>
-    <td><form action="{% url 'cart_remove' i.pk %}" method="post" class="inline">{% csrf_token %}<button class="linklike">Remove</button></form></td></tr>
-  {% endfor %}
-  <tr class="total"><td colspan="3">Total</td><td colspan="2">&#8377;{{ total }}</td></tr>
-</table>
-<a class="btn btn-orange" href="{% url 'checkout' %}">Proceed to checkout</a>
-{% else %}<p>Your cart is empty. <a href="{% url 'product_list' %}">Continue shopping</a></p>{% endif %}
+<div class="cart-page">
+    <div class="cart-heading">
+        <h2>My Shopping Cart</h2>
+        {% if items %}
+            <span>{{ items|length }} item{{ items|length|pluralize }}</span>
+        {% endif %}
+    </div>
+
+    {% if items %}
+    <div class="cart-layout">
+
+        <!-- Cart Products -->
+        <div class="cart-products">
+            {% for i in items %}
+            <div class="cart-product-card">
+
+                <a href="{{ i.product.get_absolute_url }}" class="cart-product-image">
+                    {% if i.product.image %}
+                        <img src="{{ i.product.image.url }}" alt="{{ i.product.name }}">
+                    {% else %}
+                        <div class="cart-no-image">No Image</div>
+                    {% endif %}
+                </a>
+
+                <div class="cart-product-info">
+                    <a href="{{ i.product.get_absolute_url }}" class="cart-product-name">
+                        {{ i.product.name }}
+                    </a>
+
+                    <div class="cart-stock">
+                        {% if i.product.in_stock %}
+                            <span class="stock-available">In Stock</span>
+                        {% else %}
+                            <span class="stock-unavailable">Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-price">
+                        <strong>₹{{ i.product.price }}</strong>
+                        {% if i.product.mrp > i.product.price %}
+                            <del>₹{{ i.product.mrp }}</del>
+                            <span class="cart-discount">{{ i.product.discount_percent }}% off</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="cart-actions">
+                        <form action="{% url 'cart_update' i.pk %}" method="post" class="cart-quantity-form">
+                            {% csrf_token %}
+                            <label for="quantity-{{ i.pk }}">Qty:</label>
+                            <input
+                                id="quantity-{{ i.pk }}"
+                                type="number"
+                                name="quantity"
+                                value="{{ i.quantity }}"
+                                min="0"
+                                max="{{ i.product.stock }}"
+                                required
+                            >
+                            <button type="submit" class="cart-update-btn">Update</button>
+                        </form>
+
+                        <form action="{% url 'cart_remove' i.pk %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="cart-remove-btn">Remove</button>
+                        </form>
+                    </div>
+
+                    <div class="cart-item-subtotal">
+                        Item total: <strong>₹{{ i.subtotal }}</strong>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="cart-continue">
+                <a href="{% url 'product_list' %}">← Continue Shopping</a>
+            </div>
+        </div>
+
+        <!-- Price Details -->
+        <aside class="cart-summary">
+            <h3>PRICE DETAILS</h3>
+
+            <div class="summary-row">
+                <span>Price ({{ items|length }} item{{ items|length|pluralize }})</span>
+                <span>₹{{ total }}</span>
+            </div>
+
+            <div class="summary-row">
+                <span>Delivery Charges</span>
+                <span class="free-delivery">FREE</span>
+            </div>
+
+            <hr>
+
+            <div class="summary-total">
+                <span>Total Amount</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+
+            <p class="cart-savings-message">
+                Your order total is ₹{{ total }}.
+            </p>
+
+            <a href="{% url 'checkout' %}" class="cart-checkout-btn">
+                PLACE ORDER
+            </a>
+
+            <div class="cart-safe-message">
+                🔒 Safe and secure checkout
+            </div>
+        </aside>
+
+    </div>
+
+    {% else %}
+    <div class="cart-empty">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>Your cart is empty!</h2>
+        <p>Looks like you haven't added anything to your cart yet.</p>
+        <a href="{% url 'product_list' %}" class="cart-shop-btn">
+            Shop Now
+        </a>
+    </div>
+    {% endif %}
+</div>
 {% endblock %}

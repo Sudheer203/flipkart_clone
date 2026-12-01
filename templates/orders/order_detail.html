@@ -1,13 +1,224 @@
-{% extends "base.html" %}
-{% block title %}Order #{{ order.pk }}{% endblock %}
-{% block content %}
-<h2>Order #{{ order.pk }}</h2>
-<p class="muted">Placed on {{ order.created_at|date:"d M Y, H:i" }} &middot; {{ order.payment_method }}</p>
-<table class="table">
-  <tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th><th>Status</th></tr>
-  {% for i in order.items.all %}<tr><td>{{ i.product_name }}</td><td>&#8377;{{ i.price }}</td><td>{{ i.quantity }}</td><td>&#8377;{{ i.line_total }}</td><td><em class="status st-{{ i.status }}">{{ i.get_status_display }}</em></td></tr>{% endfor %}
-  <tr class="total"><td colspan="3">Order total</td><td colspan="2">&#8377;{{ order.total }}</td></tr>
-</table>
-<p><strong>Deliver to:</strong> {{ order.full_name }}, {{ order.phone }}<br>{{ order.address|linebreaksbr }}</p>
-<form action="{% url 'order_cancel' order.pk %}" method="post" onsubmit="return confirm('Cancel this order?');">{% csrf_token %}<button class="btn btn-danger">Cancel order</button></form>
+{% extends "base.html" %} {% block title %}Order #{{ order.pk }} -
+FlipKartClone{% endblock %} {% block content %}
+<div class="order-page">
+  <!-- Page heading -->
+  <div class="order-page-heading">
+    <div>
+      <span class="order-eyebrow">MY ACCOUNT / MY ORDERS</span>
+      <h1>Order Details</h1>
+      <p>Track your order and view your purchase information.</p>
+    </div>
+
+    <a href="{% url 'order_list' %}" class="order-back-link">
+      ← Back to My Orders
+    </a>
+  </div>
+
+  <!-- Order summary -->
+  <section class="order-summary-card">
+    <div class="order-summary-top">
+      <div>
+        <span class="order-label">ORDER ID</span>
+        <h2>#{{ order.pk }}</h2>
+      </div>
+
+      <div class="order-date">
+        <span class="order-label">ORDER PLACED</span>
+        <strong>{{ order.created_at|date:"d M Y" }}</strong>
+        <small>{{ order.created_at|date:"h:i A" }}</small>
+      </div>
+    </div>
+
+    <div class="order-summary-bottom">
+      <div>
+        <span class="order-label">PAYMENT METHOD</span>
+        <strong>💳 {{ order.payment_method }}</strong>
+      </div>
+
+      <div>
+        <span class="order-label">TOTAL AMOUNT</span>
+        <strong class="order-grand-total">₹{{ order.total }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="order-section">
+    <div class="order-section-heading">
+      <div>
+        <h2>Ordered Items</h2>
+        <p>Products included in this order</p>
+      </div>
+      <span class="order-item-count">
+        {{ order.items.count }} item{{ order.items.count|pluralize }}
+      </span>
+    </div>
+
+    {% for item in order.items.all %}
+    <article class="order-product-card">
+      <div class="order-product-main">
+        <div class="order-product-image">
+          {% if item.product and item.product.image %}
+          <img
+            src="{{ item.product.image.url }}"
+            alt="{{ item.product_name }}"
+          />
+          {% else %}
+          <span>🛍️</span>
+          {% endif %}
+        </div>
+
+        <div class="order-product-info">
+          <h3>
+            {% if item.product %}
+            <a href="{{ item.product.get_absolute_url }}">
+              {{ item.product_name }}
+            </a>
+            {% else %} {{ item.product_name }} {% endif %}
+          </h3>
+
+          <p class="order-product-price">₹{{ item.price }}</p>
+
+          <div class="order-product-meta">
+            <span>Quantity: <strong>{{ item.quantity }}</strong></span>
+            <span>Item total: <strong>₹{{ item.line_total }}</strong></span>
+          </div>
+        </div>
+
+        <div class="order-status-box">
+          <span class="order-label">ORDER STATUS</span>
+          <span class="order-status status-{{ item.status }}">
+            {{ item.get_status_display }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Delivery progress -->
+      {% if item.status == 'cancelled' %}
+
+      <div class="order-cancelled-progress">
+        <span class="cancelled-icon">✕</span>
+        <div>
+          <strong>Order Cancelled</strong>
+          <p>This item has been cancelled.</p>
+        </div>
+      </div>
+
+      {% else %}
+
+      <div class="order-progress">
+        <!-- Order Placed -->
+        <div class="progress-step completed">
+          <span class="progress-dot">✓</span>
+          <span>Order Placed</span>
+        </div>
+
+        <!-- First progress line -->
+        <div
+          class="progress-line {% if item.status == 'shipped' or item.status == 'delivered' %}completed{% endif %}"
+        ></div>
+
+        <!-- Shipped -->
+        <div
+          class="progress-step {% if item.status == 'shipped' or item.status == 'delivered' %}completed{% endif %}"
+        >
+          <span class="progress-dot">
+            {% if item.status == 'shipped' or item.status == 'delivered' %} ✓ {%
+            else %} 2 {% endif %}
+          </span>
+          <span>Shipped</span>
+        </div>
+
+        <!-- Second progress line -->
+        <div
+          class="progress-line {% if item.status == 'delivered' %}completed{% endif %}"
+        ></div>
+
+        <!-- Delivered -->
+        <div
+          class="progress-step {% if item.status == 'delivered' %}completed{% endif %}"
+        >
+          <span class="progress-dot">
+            {% if item.status == 'delivered' %} ✓ {% else %} 3 {% endif %}
+          </span>
+          <span>Delivered</span>
+        </div>
+      </div>
+
+      {% endif %}
+    </article>
+    {% empty %}
+    <div class="order-empty">No products found in this order.</div>
+    {% endfor %}
+  </section>
+
+  <!-- Bottom layout -->
+  <div class="order-bottom-grid">
+    <!-- Delivery address -->
+    <section class="order-info-card">
+      <div class="order-card-heading">
+        <span class="order-card-icon">📍</span>
+        <div>
+          <h2>Delivery Address</h2>
+          <p>Where your order will be delivered</p>
+        </div>
+      </div>
+
+      <div class="delivery-address">
+        <strong>{{ order.full_name }}</strong>
+        <p>📞 {{ order.phone }}</p>
+        <p>{{ order.address|linebreaksbr }}</p>
+      </div>
+    </section>
+
+    <!-- Price details -->
+    <section class="order-info-card">
+      <div class="order-card-heading">
+        <span class="order-card-icon">₹</span>
+        <div>
+          <h2>Price Details</h2>
+          <p>Order payment summary</p>
+        </div>
+      </div>
+
+      <div class="price-detail-row">
+        <span>Order amount</span>
+        <strong>₹{{ order.total }}</strong>
+      </div>
+
+      <div class="price-detail-total">
+        <span>Total Amount</span>
+        <strong>₹{{ order.total }}</strong>
+      </div>
+
+      <p class="payment-note">Payment method: {{ order.payment_method }}</p>
+    </section>
+  </div>
+
+  <!-- Actions -->
+  <div class="order-actions">
+    <a href="{% url 'order_list' %}" class="order-continue-btn">
+      Continue Shopping
+    </a>
+
+    <form
+      action="{% url 'order_cancel' order.pk %}"
+      method="post"
+      onsubmit="
+        return confirm(
+          'Are you sure you want to cancel all eligible items in this order?',
+        );
+      "
+    >
+      {% csrf_token %}
+      <button type="submit" class="order-cancel-btn">
+        Cancel Eligible Items
+      </button>
+    </form>
+  </div>
+
+  <p class="order-cancel-note">
+    Note: Only items that have not yet been shipped can be cancelled.
+  </p>
+</div>
 {% endblock %}

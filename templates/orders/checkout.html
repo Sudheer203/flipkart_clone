@@ -1,12 +1,122 @@
 {% extends "base.html" %}
-{% block title %}Checkout{% endblock %}
+
+{% block title %}Checkout - FlipKartClone{% endblock %}
+
 {% block content %}
-<h2>Checkout</h2>
-<div class="two-col">
-  <div class="formbox"><h3>Delivery details</h3>
-    <form method="post">{% csrf_token %}{{ form.as_p }}<p class="muted">Payment: Cash on Delivery</p><button class="btn btn-orange">Place order</button></form></div>
-  <div class="formbox"><h3>Order summary</h3>
-    <ul>{% for i in items %}<li>{{ i.quantity }} &times; {{ i.product.name }} &mdash; &#8377;{{ i.subtotal }}</li>{% endfor %}</ul>
-    <p><strong>Total: &#8377;{{ total }}</strong></p></div>
+<div class="checkout-page">
+
+    <div class="checkout-heading">
+        <h2>Secure Checkout</h2>
+        <span>🔒 Safe and Secure Shopping</span>
+    </div>
+
+    <div class="checkout-layout">
+
+        <!-- LEFT SECTION -->
+        <div class="checkout-left">
+
+            <div class="checkout-section">
+                <div class="checkout-section-heading">
+                    <span class="checkout-step">1</span>
+                    <h3>DELIVERY ADDRESS</h3>
+                </div>
+
+                <form method="post" class="checkout-form">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="checkout-errors">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="checkout-field">
+                        <label for="{{ form.full_name.id_for_label }}">Full Name</label>
+                        {{ form.full_name }}
+                        {{ form.full_name.errors }}
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="{{ form.phone.id_for_label }}">Mobile Number</label>
+                        {{ form.phone }}
+                        {{ form.phone.errors }}
+                    </div>
+
+                    <div class="checkout-field">
+                        <label for="{{ form.address.id_for_label }}">Delivery Address</label>
+                        {{ form.address }}
+                        {{ form.address.errors }}
+                    </div>
+
+                    <div class="checkout-payment">
+                        <span>2</span>
+                        <div>
+                            <strong>PAYMENT METHOD</strong>
+                            <p>Cash on Delivery</p>
+                            <small>Pay when your order arrives.</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="checkout-place-btn">
+                        PLACE YOUR ORDER
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SECTION -->
+        <div class="checkout-right">
+
+            <div class="checkout-summary">
+                <h3>ORDER SUMMARY</h3>
+
+                {% for i in items %}
+                <div class="checkout-product">
+
+                    <div class="checkout-product-image">
+                        {% if i.product.image %}
+                            <img src="{{ i.product.image.url }}" alt="{{ i.product.name }}">
+                        {% else %}
+                            <div>No Image</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="checkout-product-info">
+                        <strong>{{ i.product.name }}</strong>
+                        <p>Quantity: {{ i.quantity }}</p>
+                        <span>₹{{ i.subtotal }}</span>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+                <div class="checkout-price-details">
+                    <div>
+                        <span>Price ({{ items|length }} item{{ items|length|pluralize }})</span>
+                        <span>₹{{ total }}</span>
+                    </div>
+
+                    <div>
+                        <span>Delivery Charges</span>
+                        <span class="checkout-free">FREE</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="checkout-grand-total">
+                        <strong>Total Amount</strong>
+                        <strong>₹{{ total }}</strong>
+                    </div>
+                </div>
+
+                <div class="checkout-security">
+                    🔒 Your order information is secure.
+                </div>
+            </div>
+
+        </div>
+
+    </div>
 </div>
 {% endblock %}

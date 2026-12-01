@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block title %}Seller Dashboard - FlipKartClone{% endblock %}
+
+{% block content %}
+
+<div class="seller-dashboard">
+
+    <div class="seller-header">
+        <div>
+            <h2>Seller Dashboard</h2>
+            <p>Welcome, {{ request.user.username }}!</p>
+        </div>
+
+        <div class="seller-header-actions">
+            <a href="{% url 'product_create' %}" class="seller-add-btn">
+                + Add Product
+            </a>
+
+            <a href="{% url 'product_list' %}" class="seller-shop-btn">
+                View Store
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="seller-stats">
+
+        <div class="seller-stat-card">
+            <h3>{{ total_products }}</h3>
+            <p>Total Products</p>
+        </div>
+
+        <div class="seller-stat-card">
+            <h3>{{ total_orders }}</h3>
+            <p>Total Order Items</p>
+        </div>
+
+        <div class="seller-stat-card">
+            <h3>{{ placed_orders }}</h3>
+            <p>Placed</p>
+        </div>
+
+        <div class="seller-stat-card">
+            <h3>{{ shipped_orders }}</h3>
+            <p>Shipped</p>
+        </div>
+
+        <div class="seller-stat-card">
+            <h3>{{ delivered_orders }}</h3>
+            <p>Delivered</p>
+        </div>
+
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="seller-message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Customer Orders -->
+    <div class="seller-section">
+
+        <h3>Customer Orders</h3>
+
+        {% if order_items %}
+
+            {% for item in order_items %}
+
+                <div class="seller-order-card">
+
+                    <div class="seller-order-top">
+                        <div>
+                            <strong>Order #{{ item.order.id }}</strong>
+                            <p>{{ item.order.created_at|date:"d M Y, h:i A" }}</p>
+                        </div>
+
+                        <span class="seller-status {{ item.status }}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="seller-order-details">
+
+                        <div class="seller-product-info">
+
+                            {% if item.product and item.product.image %}
+                                <img src="{{ item.product.image.url }}"
+                                     alt="{{ item.product_name }}">
+                            {% endif %}
+
+                            <div>
+                                <h4>{{ item.product_name }}</h4>
+                                <p>Quantity: {{ item.quantity }}</p>
+                                <p>Price: ₹{{ item.price }}</p>
+                                <strong>Subtotal: ₹{{ item.line_total }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="seller-customer-info">
+                            <h4>Customer Details</h4>
+                            <p><strong>Name:</strong> {{ item.order.full_name }}</p>
+                            <p><strong>Phone:</strong> {{ item.order.phone }}</p>
+                            <p><strong>Address:</strong> {{ item.order.address }}</p>
+                            <p><strong>Payment:</strong> {{ item.order.payment_method }}</p>
+                        </div>
+
+                    </div>
+
+                    <div class="seller-order-actions">
+
+                        {% if item.status == "placed" %}
+
+                            <form method="post"
+                                  action="{% url 'update_order_status' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="shipped">
+                                <button type="submit" class="seller-action-btn">
+                                    Mark as Shipped
+                                </button>
+                            </form>
+
+                        {% elif item.status == "shipped" %}
+
+                            <form method="post"
+                                  action="{% url 'update_order_status' item.id %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="delivered">
+                                <button type="submit"
+                                        class="seller-action-btn delivered-btn">
+                                    Mark as Delivered
+                                </button>
+                            </form>
+
+                        {% elif item.status == "delivered" %}
+
+                            <span class="seller-completed">
+                                ✓ Successfully Delivered
+                            </span>
+
+                        {% elif item.status == "cancelled" %}
+
+                            <span class="seller-cancelled">
+                                ✕ Order Cancelled
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="seller-empty">
+                <h3>No Orders Yet</h3>
+                <p>Customer orders will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- My Products -->
+    <div class="seller-section">
+
+        <h3>My Products</h3>
+
+        {% if products %}
+
+            <div class="seller-products-grid">
+
+                {% for product in products %}
+
+                    <div class="seller-product-card">
+
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}"
+                                 alt="{{ product.name }}">
+                        {% endif %}
+
+                        <h4>{{ product.name }}</h4>
+
+                        <p>Price: ₹{{ product.price }}</p>
+
+                        <p>Stock: {{ product.stock }}</p>
+
+                        {% if product.is_active %}
+                            <span class="seller-active">Active</span>
+                        {% else %}
+                            <span class="seller-inactive">Inactive</span>
+                        {% endif %}
+
+                        <div class="seller-product-actions">
+
+                            <a href="{% url 'product_update' product.pk %}"
+                               class="seller-edit-btn">
+                                Edit
+                            </a>
+
+                            <a href="{% url 'product_delete' product.pk %}"
+                               class="seller-delete-btn">
+                                Delete
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="seller-empty">
+                <p>You haven't added any products yet.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
